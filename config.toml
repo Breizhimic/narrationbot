@@ -1,0 +1,54 @@
+# Configuration NarrationBot — tout tourne en local.
+
+stories_dir = "stories"
+
+[ollama]
+url = "http://127.0.0.1:11434"
+narrator_model = "gemma3:12b"  # prose : plus fidèle aux directions et plus rapide (voir docs/bench_modeles.md)
+memory_model = "qwen3:14b"     # extraction JSON, résumés, plans d'image : plus exhaustif. Mettre "gemma3:12b" pour éviter l'alternance des modèles en VRAM
+embed_model = "bge-m3"         # recherche sémantique dans la mémoire
+embed_on_cpu = true            # garde la VRAM pour le LLM et SDXL
+num_ctx = 8192                 # 14B Q4 + 8k de contexte ≈ 10,5 Go de VRAM
+keep_alive = "30m"
+timeout_s = 600
+
+[narration]
+temperature = 0.85
+top_p = 0.95
+repeat_penalty = 1.05
+num_predict = 900              # ≈ 450 mots max par scène
+min_recent_turns = 2           # tours toujours injectés mot pour mot
+recent_turns_max = 6
+recap_after_hours = 6          # « Précédemment… » si la dernière session date de plus de 6 h
+
+[memory]
+summary_every = 4              # tours bruts condensés en un résumé de scène
+keep_recent = 3                # tours récents jamais résumés
+chapter_every = 4              # résumés de scène condensés en un chapitre (+ mise à jour de la chronique)
+auto_accept_new_entities = true
+# Champs « factuels » appliqués directement. Tout le reste (traits, relations, statut, rôle…) devient une proposition à valider.
+auto_accept_fields = ["etat", "lieu_actuel", "occupants", "proprietaire", "fils_ouverts", "membres", "visuel.tags"]
+semantic_top_k = 4
+semantic_min_score = 0.45
+
+[comfyui]
+url = "http://127.0.0.1:8188"
+checkpoint = "DreamShaperXL_Turbo_v2_1.safetensors"
+steps = 8
+cfg = 2.0
+sampler = "dpmpp_sde"
+scheduler = "karras"
+vram_strategy = "swap"         # "swap" : décharge le LLM avant chaque image (12 Go) ; "coexist" si >= 20 Go
+suggest_min_importance = 4     # suggère d'illustrer les tours contenant un événement de cette importance
+timeout_s = 300
+install_dir = 'C:\Dev\ComfyUI'   # dossier de ComfyUI sur cette machine, à adapter
+autostart = true               # démarre ComfyUI en arrière-plan à la première illustration (pas de VRAM occupée au boot)
+
+[web]
+host = "127.0.0.1"             # Tailscale Serve (https://<pc>.ts.net:8777) relaie vers cette adresse
+port = 8777
+
+[backup]
+every_turns = 10               # sauvegarde SQLite + export Markdown + commit git tous les N tours
+keep = 20
+git_autocommit = true

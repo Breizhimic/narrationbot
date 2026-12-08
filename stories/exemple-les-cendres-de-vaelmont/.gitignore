@@ -1,0 +1,4 @@
+story.db
+story.db-wal
+story.db-shm
+backups/

@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>NarrationBot</title>
+  <meta name="theme-color" content="#141210">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Narration">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="icon" type="image/png" sizes="192x192" href="/static/icons/icon-192.png">
+  <link rel="apple-touch-icon" href="/static/icons/icon-180.png">
+  <link rel="stylesheet" href="/static/style.css?v=__V__">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">NarrationBot</div>
+    <select id="story-select" aria-label="Histoire"></select>
+    <button id="new-story-btn" class="ghost">＋ Nouvelle histoire</button>
+    <div class="status">
+      <span id="jobs" class="jobs" hidden></span>
+      <span id="pill-ollama" class="pill">Ollama</span>
+      <span id="pill-comfy" class="pill">ComfyUI</span>
+    </div>
+  </header>
+
+  <nav class="tabs" id="tabs">
+    <button data-view="recit" class="active">Récit</button>
+    <button data-view="bible">Bible</button>
+    <button data-view="timeline">Chronologie</button>
+    <button data-view="proposals">Propositions <span id="badge" class="badge" hidden></span></button>
+    <button data-view="gallery">Galerie</button>
+    <button data-view="branches">Branches</button>
+    <button data-view="memory">Mémoire</button>
+    <button data-view="settings">Réglages</button>
+  </nav>
+
+  <main id="main">
+    <section id="view-recit" class="view">
+      <div id="recap" class="recap" hidden></div>
+      <div id="turns"></div>
+      <form id="composer" class="composer">
+        <div class="composer-row">
+          <select id="mode">
+            <option value="direction">Direction</option>
+            <option value="passage">Passage écrit</option>
+            <option value="ask">Question hors récit</option>
+          </select>
+          <button type="button" id="recap-btn" class="ghost small">Rappel du contexte</button>
+          <span class="hint">Ctrl+Entrée pour envoyer</span>
+        </div>
+        <div class="composer-row">
+          <textarea id="input" rows="3" placeholder="Que se passe-t-il ensuite ? (intention, action, réplique…)"></textarea>
+          <button type="submit" id="send">Écrire</button>
+          <button type="button" id="stop" class="danger" hidden>Stop</button>
+        </div>
+      </form>
+    </section>
+
+    <section id="view-bible" class="view" hidden>
+      <div class="split">
+        <aside class="bible-list">
+          <input id="bible-filter" type="search" placeholder="Filtrer…">
+          <div class="new-entity">
+            <select id="new-kind"></select>
+            <button id="new-entity-btn" class="ghost small">＋ Fiche</button>
+          </div>
+          <div id="bible-items"></div>
+        </aside>
+        <article id="sheet" class="sheet"><p class="muted">Choisis une fiche.</p></article>
+      </div>
+    </section>
+
+    <section id="view-timeline" class="view" hidden>
+      <div class="toolbar">
+        <select id="tl-entity"><option value="">Tous les personnages et lieux</option></select>
+        <select id="tl-importance">
+          <option value="1">Toutes importances</option>
+          <option value="3">★★★ et plus</option>
+          <option value="4">★★★★ et plus</option>
+          <option value="5">★★★★★ uniquement</option>
+        </select>
+      </div>
+      <ol id="timeline" class="timeline"></ol>
+    </section>
+
+    <section id="view-proposals" class="view" hidden>
+      <p class="muted">L'archiviste détecte les évolutions de caractère et de relations ; rien n'est appliqué sans ton accord.</p>
+      <div class="toolbar"><button id="accept-all" class="ghost small">Tout accepter</button></div>
+      <div id="proposals"></div>
+    </section>
+
+    <section id="view-gallery" class="view" hidden><div id="gallery" class="gallery"></div></section>
+    <section id="view-branches" class="view" hidden><div id="branches"></div></section>
+    <section id="view-memory" class="view" hidden><div id="memory"></div></section>
+    <section id="view-settings" class="view" hidden><form id="settings" class="settings"></form></section>
+  </main>
+
+  <dialog id="new-story">
+    <form method="dialog" id="new-story-form" class="settings">
+      <h2>Nouvelle histoire</h2>
+      <label>Titre <input name="title" required></label>
+      <label>Genre <input name="genre"></label>
+      <label>Prémisse <textarea name="premise" rows="3" placeholder="Le monde, la situation de départ, les enjeux."></textarea></label>
+      <label>Guide de style et de ton <textarea name="style_guide" rows="7"></textarea></label>
+      <label>Scène d'ouverture <textarea name="opening" rows="3" placeholder="Protagoniste(s), lieu, première situation."></textarea></label>
+      <div class="actions">
+        <button value="cancel" class="ghost" formnovalidate>Annuler</button>
+        <button value="create" id="create-story">Créer et écrire l'ouverture</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="lightbox"><img id="lightbox-img" alt=""><form method="dialog"><button class="ghost">Fermer</button></form></dialog>
+
+  <script src="/static/app.js?v=__V__"></script>
+</body>
+</html>
